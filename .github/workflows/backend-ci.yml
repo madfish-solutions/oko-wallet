@@ -1,0 +1,28 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches:
+      - development
+    paths:
+      - "apps/backend/**"
+      - "libs/backend-types/**"
+
+jobs:
+  config-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify build configuration
+        env:
+          STAGE_REGISTRY_TOKEN: ${{ secrets.DIGITAL_OCEAN_TOKEN_STAGE }}
+          PROD_REGISTRY_TOKEN: ${{ secrets.DIGITAL_OCEAN_TOKEN_PROD }}
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "stage_registry_token=$([ -n "$STAGE_REGISTRY_TOKEN" ] && echo present || echo empty)"
+          echo "prod_registry_token=$([ -n "$PROD_REGISTRY_TOKEN" ] && echo present || echo empty)"
+          echo "repo_token=$([ -n "$REPO_TOKEN" ] && echo present || echo empty)"
+          if [ -n "$STAGE_REGISTRY_TOKEN" ]; then
+            echo "stage_registry_token_len=${#STAGE_REGISTRY_TOKEN}"
+            echo "stage_registry_token_sha=$(printf '%s' "$STAGE_REGISTRY_TOKEN" | sha256sum | cut -c1-12)"
+          fi
+          echo "repo_vars=$(echo '${{ toJSON(vars) }}' | tr -d '\n')"
